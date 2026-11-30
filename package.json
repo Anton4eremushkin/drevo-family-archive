@@ -1,0 +1,16 @@
+{
+  "name": "drevo-family-archive",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Интерактивное семейное древо с локальной SQLite базой данных",
+  "scripts": {
+    "start": "node src/server.js",
+    "bot": "node src/bot.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

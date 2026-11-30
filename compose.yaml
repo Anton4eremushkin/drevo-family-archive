@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - family_data:/app/data
+    restart: unless-stopped
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+  bot:
+    build: .
+    profiles: [bot]
+    command: [node, src/bot.js]
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    restart: unless-stopped
+volumes:
+  family_data:
