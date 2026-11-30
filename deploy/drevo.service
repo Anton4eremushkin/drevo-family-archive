@@ -1,0 +1,23 @@
+[Unit]
+Description=Drevo family archive
+After=network.target
+
+[Service]
+Type=simple
+User=drevo
+Group=drevo
+WorkingDirectory=/opt/drevo
+ExecStart=/usr/local/lib/node24/bin/node /opt/drevo/src/server.js
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=4173 DATABASE_PATH=/opt/drevo/data/family-tree.db
+EnvironmentFile=-/etc/drevo.env
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/drevo/data
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
