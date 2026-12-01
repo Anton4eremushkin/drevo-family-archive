@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDatabase, createRepository } from '../src/database.js';
 import { parseText, validateDraft, previewText } from '../src/import.js';
-import { botReply, runBot } from '../src/bot.js';
 
 const example = 'Ольга Иванова | 1941 | Томск\nИван Иванов | 1964\nОльга Иванова -> Иван Иванов';
 
@@ -45,17 +44,9 @@ test('LLM проверяет ответ, конфигурацию и ошибк�
   await assert.rejects(previewText('Рассказ', 'ai', config, async () => { throw new Error('network'); }), /Не удалось/);
 });
 
-test('бот отвечает в личном чате и выполняет polling без настоящего токена', async () => {
-  assert.equal(botReply({ chat:{ type:'group' }, text:'/start' }, 'https://example.test'), null);
-  assert.match(botReply({ chat:{ type:'private' }, text:'/template' }, 'https://example.test'), /Ольга/);
-  const controller = new AbortController();
-  const calls = [];
-  await runBot({ TELEGRAM_BOT_TOKEN:'test', PUBLIC_URL:'https://example.test' }, async (url, options) => {
-    calls.push({ url, body:JSON.parse(options.body) });
-    if (url.endsWith('getUpdates')) return { ok:true, json:async () => ({ ok:true, result:[{ update_id:7, message:{ chat:{ id:42, type:'private' }, text:'/start' } }] }) };
-    controller.abort();
-    return { ok:true, json:async () => ({ ok:true, result:{} }) };
-  }, controller.signal);
-  assert.equal(calls.length, 2);
-  assert.match(calls[1].body.text, /https:\/\/example.test/);
+test('LLM различает ограничение бесплатной квоты и отказ доступа, не раскрывая ключ', async () => {
+  const config={LLM_API_KEY:'test-secret',LLM_BASE_URL:'https://openrouter.ai/api/v1',LLM_MODEL:'openrouter/free'};
+  for (const [status,code] of [[429,'LLM_RATE_LIMITED'],[401,'LLM_ACCESS_DENIED'],[403,'LLM_ACCESS_DENIED']]) {
+    await assert.rejects(previewText('Вымышленная семья','ai',config,async()=>({ok:false,status})), error=>error.code===code && !error.message.includes(config.LLM_API_KEY));
+  }
 });

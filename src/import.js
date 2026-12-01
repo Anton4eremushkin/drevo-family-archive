@@ -52,6 +52,8 @@ export async function previewText(text, mode, config = process.env, fetcher = fe
         { role: 'user', content: text }
       ] })
     });
+    if (response.status === 429) throw new AppError(429, 'LLM_RATE_LIMITED', 'Лимит бесплатной модели исчерпан. Попробуйте позже или используйте разбор по шаблону.');
+    if (response.status === 401 || response.status === 403) throw new AppError(502, 'LLM_ACCESS_DENIED', 'Провайдер модели отклонил доступ. Используйте разбор по шаблону; администратору нужно проверить доступ OpenRouter.');
     if (!response.ok) throw new Error('upstream');
     const result = await response.json();
     return validateDraft(JSON.parse(result.choices[0].message.content));

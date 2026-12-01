@@ -6,7 +6,6 @@
   "description": "Интерактивное семейное древо с локальной SQLite базой данных",
   "scripts": {
     "start": "node src/server.js",
-    "bot": "node src/bot.js",
     "dev": "node --watch src/server.js",
     "test": "node --test"
   },
