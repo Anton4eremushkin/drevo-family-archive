@@ -2,6 +2,7 @@ data/
 .env
 node_modules/
 .tmp/
+.presentation-build/
 *.log
 docs/Инструкция.docx
 docs/Архитектура.docx
